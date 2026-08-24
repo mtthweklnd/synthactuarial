@@ -1,0 +1,115 @@
+---
+title: "Getting started with synthactuarial"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with synthactuarial}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+## Overview
+
+Static CSV fixtures often fall short when testing actuarial reserving pipelines. Real claims have notification delays, partial payments, case reserve updates, and policy term boundaries.
+
+`synthactuarial` generates micro-level insurance claims and discrete quarterly valuation snapshots in memory using `SynthETIC` and `SPLICE`.
+
+```{r setup}
+library(synthactuarial)
+library(dplyr)
+```
+
+## Simulation workflow
+
+The pipeline moves from policy exposure to micro-level claim events, then slices the timeline into discrete valuation dates.
+
+### 1. Generate policies
+
+`simulate_policies()` creates master policy records across commercial lines with realistic limits, deductibles, and written premiums.
+
+```{r policies}
+policies <- simulate_policies(
+  n_policies = 50L,
+  start_date = as.Date("2024-01-01"),
+  end_date = as.Date("2024-12-31"),
+  seed = 42
+)
+
+policies |>
+  select(policy_number, line_of_business, carrier_name, policy_effective_date, written_premium) |>
+  head()
+```
+
+Each policy has an expiration date set by `policy_duration_days` (default 365).
+
+### 2. Simulate claims
+
+`simulate_claims()` samples claim occurrences within each policy's effective term, then simulates reporting delay, settlement timing, partial payments, and case reserve revisions.
+
+```{r claims}
+claims_sim <- simulate_claims(
+  policies = policies,
+  claim_probability = 0.40,
+  ref_claim_size = 150000,
+  seed = 42
+)
+
+print(claims_sim)
+```
+
+The returned `actuarial_claims_sim` object holds four tables:
+- `master_claims` stores claim-level attributes, coverage types, and loss causes.
+- `transactions` stores individual payment events across continuous time.
+- `incurred_history` tracks case estimate revisions.
+- `policies` contains the input policy dataset.
+
+```{r claim-details}
+claims_sim$master_claims |>
+  select(claim_number, policy_number, line_of_business, loss_date, reported_date, claim_size) |>
+  head()
+```
+
+### 3. Slice valuation snapshots
+
+In practice, reserving models evaluate books at discrete dates. `slice_valuation()` takes the continuous simulation history and evaluates it at specific evaluation dates.
+
+Claims reported after the evaluation date are filtered out as IBNR. Open claims calculate active case reserves from the latest incurred estimate minus cumulative paid amounts. Closed claims have case reserves set to zero.
+
+```{r valuation}
+eval_quarters <- seq(as.Date("2024-03-31"), as.Date("2025-12-31"), by = "quarter")
+
+snapshots <- slice_valuation(
+  claims = claims_sim,
+  policies = policies,
+  eval_dates = eval_quarters
+)
+
+# Policy snapshots at each evaluation date
+head(snapshots$policies)
+
+# Reported claim snapshots at each evaluation date
+head(snapshots$claims)
+```
+
+### 4. One-shot portfolio simulation
+
+When you only need a quick fixture for tests, `simulate_portfolio()` runs the three steps in one call.
+
+```{r one-shot}
+portfolio <- simulate_portfolio(
+  n_policies = 100L,
+  start_date = as.Date("2024-01-01"),
+  end_date = as.Date("2025-12-31"),
+  claim_probability = 0.35,
+  seed = 123
+)
+
+dim(portfolio$policies)
+dim(portfolio$claims)
+```

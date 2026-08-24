@@ -1,0 +1,30 @@
+Package: synthactuarial
+Title: Synthetic Actuarial Policies, Claims, and Valuation Slicing
+Version: 0.1.0
+Authors@R: 
+    person("Matt", "Actuary", , "matt@example.com", role = c("aut", "cre"))
+Description: Simulates realistic synthetic insurance policy exposures,
+    micro-level claim occurrences, continuous-time loss development
+    trajectories (delays, payment streams, and case reserve revisions using
+    'SynthETIC' and 'SPLICE'), and discrete multi-quarter valuation snapshots
+    under canonical actuarial financial identities.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Depends: 
+    R (>= 4.1.0)
+Imports: 
+    dplyr (>= 1.1.0),
+    rlang (>= 1.1.0),
+    SPLICE (>= 1.1.0),
+    SynthETIC (>= 1.1.0),
+    tibble (>= 3.2.0)
+Suggests: 
+    knitr (>= 1.40),
+    rmarkdown (>= 2.20),
+    testthat (>= 3.0.0),
+    withr (>= 2.5.0)
+VignetteBuilder: 
+    knitr
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.0

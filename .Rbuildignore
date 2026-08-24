@@ -1,0 +1,10 @@
+^\.agent$
+^\.claude$
+^docs$
+^openspec$
+^\.Rproj\.user$
+\.Rhistory$
+\.RData$
+^tasks$
+^AGENTS\.md$
+^CLAUDE\.md$

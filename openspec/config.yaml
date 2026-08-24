@@ -1,0 +1,32 @@
+schema: spec-driven
+
+# Project context
+context: |
+  Package: synthactuarial (R >= 4.1.0)
+  Domain: Actuarial synthetic data simulation (Policies, Micro-level Claims, Valuation Slicing)
+  Tech Stack: devtools, testthat (3rd edition), roxygen2, SynthETIC, SPLICE, dplyr, rlang, tibble
+  Conventions:
+    - Base pipe (`|>`) only
+    - Single-line anonymous functions `\() ...`
+    - In-memory data generation only (zero persistence side effects)
+    - Strict financial identities (gross/net incurred, ALAE balance, pro-rata daily earned premium, IBNR filtering)
+    - Comprehensive unit testing with testthat 3e and snapshot error tests
+
+# Per-artifact rules
+rules:
+  proposal:
+    - Keep proposals focused on the specific change scope
+    - Always include an explicit "Non-goals" section
+  tasks:
+    - Group tasks by module (policies, claims, valuation, portfolio, tests)
+    - Pair test development with each functional module
+
+# Per-operation guidance
+operations:
+  apply:
+    guidance:
+      - Always run `devtools::document()` and `devtools::test()` after implementation
+      - Verify 0 errors and 0 warnings before completing
+  archive:
+    guidance:
+      - Summarize test coverage and package check results before finishing
